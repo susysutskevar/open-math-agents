@@ -1,0 +1,47 @@
+import OMAReductions.R_BealConjecture_beal_conjecture_R1_H1_R2_H1_R1
+import Mathlib
+
+-- Reduction BealConjecture.beal_conjecture.R1.H1.R2.H1.R1.H1.R1
+-- Deploys the full Wiles-Frey-Hellegouarch-Ribet-Serre modularity stack (S2(Gamma0(2))=0,
+-- globally semistable freyMinimal at ALL primes including l = 2, and exact Serre conductor = 2)
+-- directly on Fermat's Last Theorem (H1: 11 ≤ p).
+
+namespace OMA.R_BealConjecture_beal_conjecture_R1_H1_R2_H1_R1_H1_R1
+
+def H1 : Prop :=
+  (∀ f : CuspForm (CongruenceSubgroup.Gamma0 2 : Subgroup (GL (Fin 2) ℝ)) 2, f = 0) ∧
+  (∀ p a b c : ℕ, p.Prime → 11 ≤ p → 0 < a → 0 < b → 0 < c →
+    a.Coprime b → 2 ∣ a * b * c → a ^ p + b ^ p = c ^ p →
+    ∃ E : WeierstrassCurve ℤ,
+      256 * E.Δ = ((a : ℤ) ^ p * (b : ℤ) ^ p * (c : ℤ) ^ p) ^ 2 ∧
+      (∀ l : ℕ, l.Prime →
+        (¬ (l : ℤ) ∣ (a : ℤ) * b * c → (E.baseChange (ZMod l)).Δ ≠ 0) ∧
+        ((l : ℤ) ∣ (a : ℤ) * b * c →
+          (E.baseChange (ZMod l)).Δ = 0 ∧ (E.baseChange (ZMod l)).c₄ ≠ 0)) ∧
+      (∏ l ∈ E.Δ.natAbs.primeFactors.filter
+        (fun l => ¬ p ∣ padicValNat l E.Δ.natAbs), l = 2))
+
+def H2 : Prop :=
+  (∀ f : CuspForm (CongruenceSubgroup.Gamma0 2 : Subgroup (GL (Fin 2) ℝ)) 2, f = 0) →
+  ∀ p a b c : ℕ, p.Prime → 11 ≤ p → 0 < a → 0 < b → 0 < c →
+    a.Coprime b → a.Coprime c → b.Coprime c → 2 ∣ a * b * c → p ∣ a * b * c →
+    a ^ p + b ^ p = c ^ p →
+    ∀ E : WeierstrassCurve ℤ,
+      256 * E.Δ = ((a : ℤ) ^ p * (b : ℤ) ^ p * (c : ℤ) ^ p) ^ 2 →
+      (∀ l : ℕ, l.Prime →
+        (¬ (l : ℤ) ∣ (a : ℤ) * b * c → (E.baseChange (ZMod l)).Δ ≠ 0) ∧
+        ((l : ℤ) ∣ (a : ℤ) * b * c →
+          (E.baseChange (ZMod l)).Δ = 0 ∧ (E.baseChange (ZMod l)).c₄ ≠ 0)) →
+      (∏ l ∈ E.Δ.natAbs.primeFactors.filter
+        (fun l => ¬ p ∣ padicValNat l E.Δ.natAbs), l = 2) →
+      False
+
+theorem main : H1 → H2 →
+    OMA.R_BealConjecture_beal_conjecture_R1_H1_R2_H1_R1.H1 := by
+  intro h1 h2
+  rcases h1 with ⟨hS2, hFrey⟩
+  intro p a b c hp hp11 ha hb hc hab hac hbc h2abc hpabc heq
+  obtain ⟨E, hD, hsemi, hcond⟩ := hFrey p a b c hp hp11 ha hb hc hab h2abc heq
+  exact h2 hS2 p a b c hp hp11 ha hb hc hab hac hbc h2abc hpabc heq E hD hsemi hcond
+
+end OMA.R_BealConjecture_beal_conjecture_R1_H1_R2_H1_R1_H1_R1
